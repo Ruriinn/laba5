@@ -67,6 +67,85 @@ double AlgoMatrix(int k) {
     return d.count;
 }
 
+struct LectureData{
+    int k;
+
+    int *S;  // Занятые столбцы
+    int *R;  // Диагонали j - i
+    int *L;  // Диагонали j + i
+    int *Q;  // Положение ферзей
+
+    double count;
+} ;
+
+void PrintLecture(struct LectureData *d) {
+
+    for (int i = 0; i < d->k; i++) {
+        for (int j = 0; j < d->k; j++) {
+            if (d->Q[i] == j)
+                printf("1 ");
+            else
+                printf("0 ");
+        }
+        printf("\n");
+    }
+
+    printf("\n");
+}
+
+void Queen(struct LectureData *d, int j) {
+
+    for (int i = 0; i < d->k; i++) {
+
+        int r = j - i + d->k - 1;
+        int l = j + i;
+
+        if (d->S[i] == 0 && d->R[r] == 0 && d->L[l] == 0) {
+            d->S[i] = 1;
+            d->R[r] = 1;
+            d->L[l] = 1;
+            d->Q[j] = i;
+
+            if (j == d->k - 1) {
+                d->count++;
+                printf("Solutin %f:\n", d->count);
+                PrintLecture(d);
+
+            } else {
+                Queen(d, j + 1);
+            }
+
+            d->S[i] = 0;
+            d->R[r] = 0;
+            d->L[l] = 0;
+        }
+    }
+}
+
+double AlgoLecture(int k) {
+
+    struct LectureData d;
+
+    d.k = k;
+    d.count = 0;
+
+    d.S = (int*)calloc(k, sizeof(int));
+    d.R = (int*)calloc(2 * k - 1, sizeof(int));
+    d.L = (int*)calloc(2 * k - 1, sizeof(int));
+    d.Q = (int*)malloc(k * sizeof(int));
+
+    if (!d.S || !d.R || !d.L || !d.Q) {
+        printf("Memory error\n");
+        return 0;
+    }
+
+    Queen(&d, 0);
+
+    double result = d.count;
+
+    return result;
+}
+
 int main() {
 
     int k;
@@ -81,6 +160,8 @@ int main() {
 
     double count1 = AlgoMatrix(k);
     printf("Solutions number: %f\n", count1);
+    double count2 = AlgoLecture(k);
+    printf("Solutions number: %f\n", count2);
 
     return 0;
 }
